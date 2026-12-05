@@ -5,6 +5,19 @@ export class ClipboardChecker{
         this.pollingTime = pollingTime;
         this.callback = callback;
         this.lastText = null;
+        this.pendingWrites = 0;
+    }
+    /**
+     * Keeps the poll from reading the clipboard while a write is still on its way,
+     * so a text this app sets itself is never reported back as a change.
+     */
+    async pauseWhile(promise){
+        this.pendingWrites++;
+        try{
+            return await promise;
+        }finally{
+            this.pendingWrites--;
+        }
     }
     start(){
         if(this.interval) return;
@@ -18,7 +31,7 @@ export class ClipboardChecker{
         }).catch(error=>console.log("Couldn't read clipboard",error));
         let reading = false;
         this.interval = setInterval(async ()=>{
-            if(!this.callback || reading) return;
+            if(!this.callback || reading || this.pendingWrites > 0) return;
             
             reading = true;
             let text = null;
@@ -31,7 +44,12 @@ export class ClipboardChecker{
             }finally{
                 reading = false;
             }
-            if(text == this.lastText) return;
+            if(this.pendingWrites > 0 || text == this.lastText) return;
+            if(this.lastText === null){
+                // The starting text couldn't be read, so there is nothing to compare with yet.
+                this.lastText = text;
+                return;
+            }
 
             // console.log("Clipboard changed to ",text);
             this.lastText = text;
@@ -49,7 +67,7 @@ export class ClipboardChecker{
         if(!text) return;
 
         this.lastText = text;
-        clipboard.writeText(text).catch(error=>console.log("Couldn't set clipboard",error));
+        this.pauseWhile(clipboard.writeText(text)).catch(error=>console.log("Couldn't set clipboard",error));
         console.log("Set clipboard",text);
     }
     get(){

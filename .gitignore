@@ -28,4 +28,6 @@ dist/win-unpacked
 dist/squirrel-windows/com.joaomgcd.join-**full.nupkg
 dist/squirrel-windows/RELEASES
 **.nupkg
-*.bak.claude/
+*.bak
+.claude/
+out/Join Desktop-darwin-arm64

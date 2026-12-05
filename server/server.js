@@ -479,7 +479,7 @@ export class Server{
             }
             content = gcm;
             if(gcm.execute){
-                await gcm.execute();
+                await this.clipboardChecker.pauseWhile(gcm.execute());
             }
             delete gcm.execute;
             // if(gcm.modifyNotification){

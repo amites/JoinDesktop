@@ -70,7 +70,11 @@ class GCMPush extends GCMServer{
         if(!this.push) return;
         
         if(push.clipboard){
-            clipboard.writeText(push.clipboard).catch(error=>console.log("Couldn't set clipboard",error));
+            try{
+                await clipboard.writeText(push.clipboard);
+            }catch(error){
+                console.log("Couldn't set clipboard",error);
+            }
             console.log("Setting clipboard", push.clipboard);
         } 
         // if(push.url){
